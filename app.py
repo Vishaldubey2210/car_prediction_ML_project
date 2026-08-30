@@ -11,6 +11,40 @@ register_request_logging_middleware(app)
 def Home():
     return render_template('index.html')
 
+@app.route('/docs', methods=['GET'])
+def swagger_docs():
+    """Renders interactive Swagger UI documentation for API endpoints."""
+    return """
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Car Price API Docs | Swagger UI</title>
+        <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+        <style>body { margin: 0; background: #0f172a; } .swagger-ui { filter: invert(88%) hue-rotate(180deg); }</style>
+    </head>
+    <body>
+        <div id="swagger-ui"></div>
+        <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+        <script>
+            window.onload = () => {
+                window.ui = SwaggerUIBundle({
+                    url: '/openapi.yaml',
+                    dom_id: '#swagger-ui',
+                });
+            };
+        </script>
+    </body>
+    </html>
+    """, 200
+
+@app.route('/openapi.yaml', methods=['GET'])
+def get_openapi_spec():
+    """Serves the OpenAPI 3.0 specification file."""
+    with open('openapi.yaml', 'r', encoding='utf-8') as f:
+        return f.read(), 200, {'Content-Type': 'text/yaml; charset=utf-8'}
+
 @app.route("/predict", methods=['POST'])
 def predict():
     if request.method == 'POST':

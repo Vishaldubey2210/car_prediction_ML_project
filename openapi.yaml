@@ -1,0 +1,97 @@
+openapi: 3.0.3
+info:
+  title: Car Price Valuation Predictor API
+  description: High-performance Machine Learning API for estimating used car resale values.
+  version: 1.1.0
+  contact:
+    name: Vishal Dubey
+    url: https://github.com/Vishaldubey2210/car_prediction_ML_project
+servers:
+  - url: http://localhost:5000
+    description: Local Development Server
+
+paths:
+  /api/v1/health:
+    get:
+      summary: Health check probe
+      description: Returns health status, model loading status, and server timestamp.
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              example:
+                status: healthy
+                model_loaded: true
+                service: Car Price Prediction API
+                version: 1.1.0
+                timestamp: "2026-08-30T12:00:00Z"
+
+  /api/v1/info:
+    get:
+      summary: API metadata and feature guide
+      description: Returns information about accepted parameters and model specifications.
+      responses:
+        '200':
+          description: API feature descriptions
+
+  /api/v1/predict:
+    post:
+      summary: Predict car resale price
+      description: Calculates predicted valuation in Lakhs and INR using the trained Random Forest model.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - Year
+                - Present_Price
+                - Kms_Driven
+                - Owner
+                - Fuel_Type
+                - Seller_Type
+                - Transmission
+              properties:
+                Year:
+                  type: integer
+                  example: 2017
+                Present_Price:
+                  type: number
+                  format: float
+                  example: 9.54
+                Kms_Driven:
+                  type: integer
+                  example: 43000
+                Owner:
+                  type: integer
+                  enum: [0, 1, 3]
+                  example: 0
+                Fuel_Type:
+                  type: string
+                  enum: [Petrol, Diesel, CNG]
+                  example: Diesel
+                Seller_Type:
+                  type: string
+                  enum: [Dealer, Individual]
+                  example: Dealer
+                Transmission:
+                  type: string
+                  enum: [Manual, Automatic]
+                  example: Manual
+      responses:
+        '200':
+          description: Successful valuation
+          content:
+            application/json:
+              example:
+                success: true
+                estimated_price_lakhs: 7.25
+                estimated_price_inr: 725000
+                depreciation_percentage: 24.0
+                car_age_years: 9
+        '400':
+          description: Bad request / Invalid payload structure
+        '422':
+          description: Validation error / Bounds exceeded
