@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "car-price-predictor"
+version = "1.1.0"
+description = "Machine Learning based used car valuation and price prediction engine"
+readme = "README.md"
+authors = [{ name = "Vishal Dubey", email = "vishaldubey2210@gmail.com" }]
+requires-python = ">=3.10"
+keywords = ["machine-learning", "flask", "random-forest", "car-price-prediction", "valuation"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+dependencies = [
+    "Flask>=3.0.0",
+    "numpy>=1.24.0",
+    "scikit-learn>=1.2.0",
+    "pandas>=2.0.0",
+    "gunicorn>=21.2.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "flake8>=6.1.0",
+    "black>=23.7.0"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.black]
+line-length = 100
+target-version = ['py310']
