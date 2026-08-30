@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, jsonify
 from datetime import datetime
 from predictor import predictor
+from schemas import validate_and_clean_input, ValidationError
 
 app = Flask(__name__)
 
@@ -12,22 +13,26 @@ def Home():
 def predict():
     if request.method == 'POST':
         try:
-            year = int(request.form['Year'])
-            present_price = float(request.form['Present_Price'])
-            kms_driven = int(request.form['Kms_Driven'])
-            owner = int(request.form['Owner'])
-            fuel_type = request.form.get('Fuel_Type_Petrol', 'Petrol')
-            seller_type = request.form.get('Seller_Type_Individual', 'Dealer')
-            transmission = request.form.get('Transmission_Mannual', 'Manual')
+            form_payload = {
+                'Year': request.form.get('Year'),
+                'Present_Price': request.form.get('Present_Price'),
+                'Kms_Driven': request.form.get('Kms_Driven'),
+                'Owner': request.form.get('Owner'),
+                'Fuel_Type': request.form.get('Fuel_Type_Petrol', 'Petrol'),
+                'Seller_Type': request.form.get('Seller_Type_Individual', 'Dealer'),
+                'Transmission': request.form.get('Transmission_Mannual', 'Manual')
+            }
+
+            cleaned = validate_and_clean_input(form_payload)
 
             result = predictor.predict(
-                present_price=present_price,
-                kms_driven=kms_driven,
-                owner=owner,
-                year=year,
-                fuel_type=fuel_type,
-                seller_type=seller_type,
-                transmission=transmission,
+                present_price=cleaned['Present_Price'],
+                kms_driven=cleaned['Kms_Driven'],
+                owner=cleaned['Owner'],
+                year=cleaned['Year'],
+                fuel_type=cleaned['Fuel_Type'],
+                seller_type=cleaned['Seller_Type'],
+                transmission=cleaned['Transmission'],
             )
 
             if not result['success']:
@@ -91,36 +96,27 @@ def api_predict():
                 "error": "Invalid request body. Expected JSON payload."
             }), 400
 
-        required_fields = ['Year', 'Present_Price', 'Kms_Driven', 'Owner', 'Fuel_Type', 'Seller_Type', 'Transmission']
-        missing = [field for field in required_fields if field not in data]
-        if missing:
+        try:
+            cleaned = validate_and_clean_input(data)
+        except ValidationError as ve:
             return jsonify({
                 "success": False,
-                "error": f"Missing required fields: {', '.join(missing)}"
-            }), 400
-
-        year = int(data['Year'])
-        present_price = float(data['Present_Price'])
-        kms_driven = int(data['Kms_Driven'])
-        owner = int(data['Owner'])
-        fuel_type = str(data['Fuel_Type'])
-        seller_type = str(data['Seller_Type'])
-        transmission = str(data['Transmission'])
+                "error": str(ve),
+                "validation_errors": ve.errors
+            }), 422
 
         result = predictor.predict(
-            present_price=present_price,
-            kms_driven=kms_driven,
-            owner=owner,
-            year=year,
-            fuel_type=fuel_type,
-            seller_type=seller_type,
-            transmission=transmission,
+            present_price=cleaned['Present_Price'],
+            kms_driven=cleaned['Kms_Driven'],
+            owner=cleaned['Owner'],
+            year=cleaned['Year'],
+            fuel_type=cleaned['Fuel_Type'],
+            seller_type=cleaned['Seller_Type'],
+            transmission=cleaned['Transmission'],
         )
 
         status_code = 200 if result['success'] else 422
         return jsonify(result), status_code
-    except ValueError as ve:
-        return jsonify({"success": False, "error": f"Invalid data type: {str(ve)}"}), 400
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
