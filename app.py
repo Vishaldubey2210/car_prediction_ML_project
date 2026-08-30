@@ -2,8 +2,10 @@ from flask import Flask, render_template, request, jsonify
 from datetime import datetime
 from predictor import predictor
 from schemas import validate_and_clean_input, ValidationError
+from logger_config import logger, register_request_logging_middleware
 
 app = Flask(__name__)
+register_request_logging_middleware(app)
 
 @app.route('/', methods=['GET'])
 def Home():
